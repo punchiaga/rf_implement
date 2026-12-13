@@ -1,0 +1,70 @@
+base_config: &base_config
+  spark_version: 15.4.x-scala2.12
+  data_security_mode: USER_ISOLATION
+  policy_id: ${var.job_cluster_shared_mode_policy_id}
+  instance_pool_id: ${var.job_cluster_instance_pool_id}
+  driver_instance_pool_id: ${var.job_cluster_driver_instance_pool_id}
+  autoscale:
+    min_workers: 2
+    max_workers: 16
+  spark_env_vars:
+    PYSPARK_PYTHON: /databricks/python3/bin/python3
+    PIP_INDEX_URL: https://nxrm.internal.bupa.com.au:8443/repository/pypi/simple
+    PIP_TRUSTED_HOST: nxrm.internal.bupa.com.au
+  spark_conf:
+    "spark.hadoop.javax.jdo.option.ConnectionDriverName": "org.apache.derby.jdbc.EmbeddedDriver"
+    "spark.hadoop.javax.jdo.option.ConnectionURL": "jdbc:derby:memory:myInMemDB;create=true"
+    "spark.hadoop.javax.jdo.option.ConnectionUserName": "admin"
+
+variables:
+  cluster_id:
+    lookup:
+      cluster: ${var.cluster_name}
+  job_cluster_instance_pool_id:
+    lookup:
+      instance_pool: spot_memory_optimised_8core_64gb
+  job_cluster_driver_instance_pool_id:
+    lookup:
+      instance_pool: spot_memory_optimised_8core_64gb
+  # Passing empty string will avoid a policy when deployed.
+  # Add in the databricks-targets.yml to set policy per environment.
+  job_cluster_shared_mode_policy_id:
+    default: ""
+
+  job_bupa_ml_lib:
+    description: "bupa feature store library list"
+    type: complex
+    default:
+      - pypi:
+          package: databricks-feature-engineering==0.12.1
+          repo: https://nxrm.internal.bupa.com.au:8443/repository/pypi/simple
+      - pypi:
+          package: bupaml==2.1.6.dev2
+          repo: https://nxrm.internal.bupa.com.au:8443/repository/pypi/simple
+      - pypi:
+          package: networkx==3.4.1
+      - pypi:
+          package: jinja2==3.1.5
+  job_cluster_small:
+    type: complex
+    default:
+      <<: *base_config
+      autoscale:
+        min_workers: 1
+        max_workers: 4
+
+  job_cluster_med:
+    type: complex
+    default:
+      <<: *base_config
+      autoscale:
+        min_workers: 8
+        max_workers: 12
+
+  job_cluster_large:
+    type: complex
+    default:
+      <<: *base_config
+      autoscale:
+        min_workers: 10
+        max_workers: 16
