@@ -1,0 +1,26 @@
+{
+  "use_case_name": "Right_Fit_Cover",
+  "use_case_description": "Estimate the probability that a policyholder will review their health insurance cover in the next 90 days using HI product holdings, customer profile and behavioural data.",
+  "business_keywords": [
+    "HI",
+    "Right Fit Cover",
+    "Cover Review",
+    "Cover Change"
+  ],
+  "business_unit": "HI",
+  "owner": "HI Customer",
+  "developer": "DRP Data Science",
+  "business_team": "CSP",
+  "business_sub_team": "",
+  "team_email": "DS_Pipeline_Alerts@bupa.com.au",
+  "owner_data_scientist": "Nadeep Silva",
+  "owner_mail": "nadeep.silva@bupa.com.au",
+  "approver_email": "",
+  "business_sponsors": [],
+  "governance_notifications": [],
+  "models": [
+    "hi_right_fit_cover"
+  ],
+  "data_schema": "hi_customer_right_fit_cover_data",
+  "model_output_schema": "hi_customer_right_fit_cover_data"
+}
