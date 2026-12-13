@@ -1,0 +1,84 @@
+bundle:
+  name: ml-hi-customer-right-fit-cover
+
+include:
+  - ./resources/databricks-targets.yml
+  - ./resources/ml_clusters.yml
+  - ./resources/jobs/*.yml
+
+variables:
+  cluster_name:
+    default: edp-prod-cluster-tech-biact-datalabs-dp-shared
+
+  # RFC model identity. The preparation table prefix remains rfc.
+  use_case:
+    default: right_fit_cover
+  bu_area:
+    default: hi_customer_right_fit_cover
+
+  # Bundle targets can override individual catalogs and schemas.
+  lakehouse_catalog:
+    default: bdp4_prod_lh
+  ml_env_tag:
+    default: ${bundle.target}
+  ml_catalog:
+    default: bdp4_prod_ml_${var.ml_env_tag}
+  ml_schema:
+    default: hi_customer_right_fit_cover_data
+  fs_name:
+    default: hi
+  fs_catalog:
+    default: bdp4_${var.ml_env_tag}_ml_feature_store
+  fs_schema:
+    default: ml_${var.fs_name}_feature_store
+
+  framework-path:
+    default: /Workspace/deploy/system/bupa_ml_framework/prod/files
+  hi_feature_store_base_path:
+    default: /Workspace/deploy/system/bupa_hi_feature_store/prod/files/src
+
+  # Preserve existing RFC variables for other bundle resources.
+  bdp4_env_tag:
+    default: ${bundle.target}
+  bdp4_system_catalog:
+    default: bdp4_${var.bdp4_env_tag}_lh
+  feature_store_base_path:
+    default: ${workspace.file_path}/src
+  user_config_prefix:
+    default: ""
+  user_prefix:
+    default: ${workspace.current_user.short_name}
+
+  warehouse_id:
+    description: Set the RFC SQL warehouse ID in the target before using a SQL task.
+    default: ""
+  azure_tenant_id:
+    description: Tenant from the ML lifecycle template.
+    default: fee9c112-179f-46e3-ab98-f8d58602cf19
+  schedule_pause_status:
+    default: PAUSED
+
+  job_permissions:
+    type: complex
+    default:
+      - level: CAN_MANAGE
+        group_name: RES-CLD-BDP4-PRD-MLOPS-ADMIN
+      - level: CAN_VIEW
+        group_name: RES-CLD-BDP4-PRD-HI-HPCI-DataScientist
+
+  tags:
+    type: complex
+    default:
+      Application: Sherlock - BDP4
+      MLOps: ML Model Inference
+      Stream: Big Data Platform
+      BU: HI
+      business_keywords: HI|Right Fit Cover|Cover Review
+      team: N/A
+      subteam: N/A
+      use_case: ${var.use_case}
+
+sync:
+  exclude:
+    - "tests/*"
+    - "azure-*.yml"
