@@ -1,0 +1,85 @@
+# DBTITLE 1,5. Validate RFC scoring persistence using BupaML
+"""Validate production-compatible scoring persistence using test tables.
+
+Inputs:
+    Calibrated and uncalibrated scoring outputs, registered model
+    metadata and BupaML batch execution parameters.
+
+Outputs:
+    Two isolated scoring tables using the standard BupaML writer.
+
+Checks:
+    Preserve production model metadata and destination tables.
+    Reconcile persisted batch counts against the scoring population.
+"""
+
+from copy import deepcopy
+
+# Retain isolated metadata for each test destination.
+test_models = {}
+test_tables = {}
+
+# Resolve both destinations before starting persistence.
+for role in ("calibrated", "uncalibrated"):
+
+    # Copy metadata to preserve the production scoring configuration.
+    test_meta = deepcopy(score_models[role]["meta"])
+
+    # Apply a test prefix to the Feature Store destination.
+    test_meta.cleaned_model_name = (
+        f"test_{test_meta.cleaned_model_name}"
+    )
+
+    test_models[role] = test_meta
+
+    test_table = (
+        f"{test_meta.catalog}."
+        f"{test_meta.model_output_schema}."
+        f"{test_meta.cleaned_model_name}_scores"
+    )
+
+    # Prevent accidental writes to production scoring tables.
+    if test_table == score_models[role]["table"]:
+        raise ValueError("Production destination detected.")
+
+    # Avoid modifying previously created test tables.
+    if spark.catalog.tableExists(test_table):
+        raise ValueError(f"Test table already exists: {test_table}")
+
+    print("Test destination:", test_table)
+
+# Persist both scoring outputs through the standard MLOps utility.
+for role in ("calibrated", "uncalibrated"):
+
+    test_meta = test_models[role]
+
+    test_tables[role] = write_scores(
+        bupamodel=test_meta,
+        df=score_outputs[role],
+        batch_process_id=SCORE_CONFIG["batch_process_id"],
+        batch_process_dttm=score_stamp,
+        catalog=test_meta.catalog,
+        id_column="policy_id",
+    )
+
+    # Reload the persisted batch to verify successful storage.
+    persisted_df = (
+        spark.table(test_tables[role])
+        .filter(
+            F.col("batch_process_id")
+            == SCORE_CONFIG["batch_process_id"]
+        )
+    )
+
+    # Reconcile persisted records with the inference population.
+    persisted_count = persisted_df.count()
+
+    if persisted_count != score_count:
+        raise ValueError(
+            f"{role} scoring record count mismatch."
+        )
+
+    print("Model:", role)
+    print("Table:", test_tables[role])
+    print("Persisted records:", persisted_count)
+    print("Verification: PASSED")
