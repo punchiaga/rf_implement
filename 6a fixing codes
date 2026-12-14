@@ -35,7 +35,8 @@ from rfc_scoring_functions import (
     rank_scores,
     publish_batch,
 )
-
+/Workspace/Users/nadeep.silva@bupa.com.au/RFC2026/RFC_repo/ml-hi-customer-right-fit-cover/src/score
+['score_model_rfc', 'rfc_scoring_functions']
 
 print(os.getcwd())
 print(os.listdir(os.getcwd()))
