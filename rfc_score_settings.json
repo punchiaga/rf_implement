@@ -1,0 +1,14 @@
+{
+  "extra_args": {
+    "score": {
+      "scoring_table_name": "",
+      "model_alias": "",
+      "calibrated_version": "1",
+      "uncalibrated_version": "1",
+      "threshold_calibrated": "",
+      "threshold_uncalibrated": "",
+      "sample_rows": 10000,
+      "publish_scores": false
+    }
+  }
+}
