@@ -1,0 +1,40 @@
+# DBTITLE 1,4A. Verify consolidated RFC scoring output
+"""Review the final RFC scoring schema and policy-level predictions.
+
+Inputs:
+    Consolidated calibrated and uncalibrated scoring results.
+
+Outputs:
+    Final scoring schema and representative policy-level records.
+
+Checks:
+    Confirm probability fields, classification flags, ranking bands,
+    model versions and batch execution metadata are retained.
+"""
+
+# Verify the consolidated output schema.
+combined_scores.printSchema()
+
+# Review representative scores from the highest propensity population.
+display(
+    combined_scores.select(
+        "policy_id",
+        "effective_dttm",
+        "p0",
+        "p1",
+        "prediction",
+        "decile_20",
+        "p1_uncalibrated",
+        "prediction_uncalibrated",
+        "decile_20_uncalibrated",
+        "model_version",
+        "model_version_uncalibrated",
+        "batch_process_id",
+        "batch_process_dttm",
+    )
+    .orderBy(
+        F.col("p1").desc(),
+        F.col("p1_uncalibrated").desc(),
+    )
+    .limit(20)
+)
