@@ -1,0 +1,41 @@
+# DBTITLE 1,1B. Prepare historical scoring batch metadata
+"""Attach BupaML execution metadata to historical scoring records.
+
+Inputs:
+    Historical Test DataFrame and Databricks batch parameters.
+
+Outputs:
+    Historical scoring DataFrame with standard batch metadata.
+
+Checks:
+    Validate the batch identifier and execution timestamp without
+    modifying the underlying historical Test table.
+"""
+
+from BupaML.utils import generate_batch_process_dttm
+
+# Resolve execution timestamp using the standard BupaML utility.
+batch_process_dttm = generate_batch_process_dttm(
+    dbutils.widgets.getAll().get("batch_process_dttm", ""),
+    return_tz="datetime",
+)
+
+# Preserve the supplied batch ID or generate one using Switcher conventions.
+batch_process_id = (
+    dbutils.widgets.getAll().get("batch_process_id")
+    or batch_process_dttm.strftime("%Y%m%d%H%M%S")
+)
+
+# Attach execution metadata while preserving the historical snapshot date.
+historical_scoring_df = (
+    rfc_test_df
+    .withColumn("batch_process_id", F.lit(batch_process_id))
+    .withColumn("batch_process_dttm", F.lit(batch_process_dttm))
+)
+
+# Verify the execution metadata before preparing model inputs.
+print("Batch process ID:", batch_process_id)
+print("Batch process datetime:", batch_process_dttm)
+print("Batch ID column:", "batch_process_id" in historical_scoring_df.columns)
+print("Batch datetime column:", "batch_process_dttm" in historical_scoring_df.columns)
+
