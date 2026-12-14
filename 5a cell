@@ -83,3 +83,35 @@ for role in ("calibrated", "uncalibrated"):
     print("Table:", test_tables[role])
     print("Persisted records:", persisted_count)
     print("Verification: PASSED")
+
+
+INFO:BupaML.ml.utils:Starting write_scores()
+Test destination: bdp4_prod_ml_build.hi_customer_right_fit_cover_data.test_hi_right_fit_cover_calibrated_scores
+Test destination: bdp4_prod_ml_build.hi_customer_right_fit_cover_data.test_hi_right_fit_cover_uncalibrated_scores
+INFO:BupaML.ml.utils:Target Feature Store table: bdp4_prod_ml_build.hi_customer_right_fit_cover_data.test_hi_right_fit_cover_calibrated_scores
+INFO:BupaML.ml.utils:Creating new Feature Store table with columns ['policy_id', 'effective_dttm', 'p0', 'p1', 'prediction', 'decile_20', 'batch_process_id', 'batch_process_dttm', 'model_version']
+2026/12/14 05:24:32 INFO databricks.ml_features._compute_client._compute_client: Setting columns ['policy_id', 'effective_dttm'] of table 'bdp4_prod_ml_build.hi_customer_right_fit_cover_data.test_hi_right_fit_cover_calibrated_scores' to NOT NULL.
+2026/12/14 05:24:41 INFO databricks.ml_features._compute_client._compute_client: Setting Primary Keys constraint ['policy_id', 'effective_dttm'] on table 'bdp4_prod_ml_build.hi_customer_right_fit_cover_data.test_hi_right_fit_cover_calibrated_scores'.
+2026/12/14 05:24:59 INFO databricks.ml_features._spark_client._spark_client: Feature Engineering client applies Z-ordering to this table by default. You may want to explore Liquid Clustering for better performance.
+2026/12/14 05:25:07 INFO databricks.ml_features._compute_client._compute_client: Created feature table 'bdp4_prod_ml_build.hi_customer_right_fit_cover_data.test_hi_right_fit_cover_calibrated_scores'.
+INFO:BupaML.ml.utils:write_scores() complete.
+
+Update tags with 'use_case' = 'Right_Fit_Cover','bu' = 'HI','team' = 'CSP','subteam' = 'N/A','business_keywords' = 'HI|Right Fit Cover|Cover Review|Cover Change'
+INFO:BupaML.ml.utils:Starting write_scores()
+Model: calibrated
+Table: bdp4_prod_ml_build.hi_customer_right_fit_cover_data.test_hi_right_fit_cover_calibrated_scores
+Persisted records: 10000
+Verification: PASSED
+INFO:BupaML.ml.utils:Target Feature Store table: bdp4_prod_ml_build.hi_customer_right_fit_cover_data.test_hi_right_fit_cover_uncalibrated_scores
+INFO:BupaML.ml.utils:Creating new Feature Store table with columns ['policy_id', 'effective_dttm', 'p0', 'p1', 'prediction', 'decile_20', 'batch_process_id', 'batch_process_dttm', 'model_version']
+2026/12/14 05:25:20 INFO databricks.ml_features._compute_client._compute_client: Setting columns ['policy_id', 'effective_dttm'] of table 'bdp4_prod_ml_build.hi_customer_right_fit_cover_data.test_hi_right_fit_cover_uncalibrated_scores' to NOT NULL.
+2026/12/14 05:25:25 INFO databricks.ml_features._compute_client._compute_client: Setting Primary Keys constraint ['policy_id', 'effective_dttm'] on table 'bdp4_prod_ml_build.hi_customer_right_fit_cover_data.test_hi_right_fit_cover_uncalibrated_scores'.
+2026/12/14 05:25:38 INFO databricks.ml_features._spark_client._spark_client: Feature Engineering client applies Z-ordering to this table by default. You may want to explore Liquid Clustering for better performance.
+2026/12/14 05:25:42 INFO databricks.ml_features._compute_client._compute_client: Created feature table 'bdp4_prod_ml_build.hi_customer_right_fit_cover_data.test_hi_right_fit_cover_uncalibrated_scores'.
+INFO:BupaML.ml.utils:write_scores() complete.
+
+Update tags with 'use_case' = 'Right_Fit_Cover','bu' = 'HI','team' = 'CSP','subteam' = 'N/A','business_keywords' = 'HI|Right Fit Cover|Cover Review|Cover Change'
+Model: uncalibrated
+Table: bdp4_prod_ml_build.hi_customer_right_fit_cover_data.test_hi_right_fit_cover_uncalibrated_scores
+Persisted records: 10000
+Verification: PASSED
