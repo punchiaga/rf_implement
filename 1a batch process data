@@ -39,3 +39,95 @@ print("Batch process datetime:", batch_process_dttm)
 print("Batch ID column:", "batch_process_id" in historical_scoring_df.columns)
 print("Batch datetime column:", "batch_process_dttm" in historical_scoring_df.columns)
 
+
+# DBTITLE 1,2. Prepare historical RFC scoring population
+"""Prepare a reproducible historical sample for distributed inference.
+
+Inputs:
+    Historical Test population with BupaML batch metadata.
+    Verified MLflow feature signature and scoring configuration.
+
+Outputs:
+    Schema-aligned Spark DataFrame containing 10,000 policy snapshots.
+
+Checks:
+    Validate policy uniqueness, mandatory identifiers, feature
+    availability and compatibility with the registered models.
+"""
+
+# Preserve the batch metadata generated in Section 1B.
+SCORE_CONFIG["batch_process_id"] = batch_process_id
+SCORE_CONFIG["batch_process_dttm"] = str(batch_process_dttm)
+SCORE_CONFIG["publish_scores"] = "false"
+
+score_stamp = batch_process_dttm
+sample_size = int(SCORE_CONFIG["sample_rows"])
+
+if sample_size <= 0:
+    raise ValueError("Historical testing requires a positive sample size.")
+
+# Select a deterministic sample for repeatable scoring verification.
+sample_df = (
+    historical_scoring_df
+    .orderBy(F.xxhash64("policy_id"), "policy_id")
+    .limit(sample_size)
+)
+
+# Align model features with the frozen MLflow input signature.
+typed_features = []
+
+for spec in feature_specs:
+    value = F.col(spec.name)
+    dtype = spec.type.to_spark()
+
+    # Apply the same binary encoding used during calibration.
+    if (
+        isinstance(dtype, T.DoubleType)
+        and isinstance(sample_df.schema[spec.name].dataType, T.StringType)
+    ):
+        flag = F.upper(F.trim(value))
+
+        value = (
+            F.when(flag == "Y", "1")
+            .when(flag == "N", "0")
+            .otherwise(value)
+        )
+
+    # Enforce the registered model's expected feature type.
+    typed_features.append(value.cast(dtype).alias(spec.name))
+
+# Retain policy identifiers separately from predictive features.
+score_input = (
+    sample_df
+    .select("policy_id", "effective_dttm", *typed_features)
+    .persist()
+)
+
+# Reconcile scoring records and validate policy-level uniqueness.
+sample_checks = score_input.agg(
+    F.count("*").alias("rows"),
+    F.countDistinct("policy_id").alias("unique_policies"),
+    F.countDistinct("effective_dttm").alias("snapshots"),
+    F.count("effective_dttm").alias("valid_dates"),
+).first()
+
+score_count = sample_checks["rows"]
+
+if score_count != sample_size:
+    raise ValueError("Unexpected historical scoring sample size.")
+
+if sample_checks["unique_policies"] != score_count:
+    raise ValueError("Duplicate or missing policy identifiers detected.")
+
+if sample_checks["valid_dates"] != score_count:
+    raise ValueError("Missing effective timestamps detected.")
+
+# Display aggregate readiness checks without exposing customer records.
+print("Scoring rows:", score_count)
+print("Unique policies:", sample_checks["unique_policies"])
+print("Historical snapshots:", sample_checks["snapshots"])
+print("Model features:", len(feature_specs))
+print("Total input columns:", len(score_input.columns))
+print("Batch process ID:", batch_process_id)
+print("Batch process datetime:", score_stamp)
+print("Publication enabled:", SCORE_CONFIG["publish_scores"])
