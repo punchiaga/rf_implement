@@ -1,0 +1,52 @@
+# DBTITLE 1,1A. Validate historical Test data for scoring
+"""Verify historical Test data against the frozen RFC feature contract.
+
+Inputs:
+    Fully qualified unique-policy Test table and registered model schema.
+
+Outputs:
+    Feature coverage, mandatory identifiers, batch metadata availability
+    and snapshot-level population counts.
+
+Checks:
+    Confirm all 140 model features are available before scoring.
+"""
+
+# Specify the historical unique-policy Test table for scoring validation.
+test_table_name = "PASTE_YOUR_FULL_TABLE_NAME_HERE"
+
+# Load the historical Test population without modifying source data.
+rfc_test_df = spark.table(test_table_name)
+
+# Validate feature availability against the registered model signature.
+required_features = [spec.name for spec in feature_specs]
+
+missing_features = sorted(
+    set(required_features) - set(rfc_test_df.columns)
+)
+
+print("Test table:", test_table_name)
+print("Required features:", len(required_features))
+print("Missing features:", missing_features)
+
+# Verify mandatory identifiers and existing batch metadata.
+for column in [
+    "policy_id",
+    "effective_dttm",
+    "batch_process_id",
+    "batch_process_dttm",
+]:
+    print(f"{column}: {column in rfc_test_df.columns}")
+
+# Review historical snapshot distribution and policy uniqueness.
+snapshot_summary = (
+    rfc_test_df
+    .groupBy("effective_dttm")
+    .agg(
+        F.count("*").alias("row_count"),
+        F.countDistinct("policy_id").alias("unique_policies"),
+    )
+    .orderBy(F.col("effective_dttm").desc())
+)
+
+display(snapshot_summary)
