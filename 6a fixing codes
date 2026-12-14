@@ -35,3 +35,7 @@ from rfc_scoring_functions import (
     rank_scores,
     publish_batch,
 )
+
+
+print(os.getcwd())
+print(os.listdir(os.getcwd()))
