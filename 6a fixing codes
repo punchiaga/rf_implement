@@ -40,3 +40,31 @@ from rfc_scoring_functions import (
 
 print(os.getcwd())
 print(os.listdir(os.getcwd()))
+
+# Import Spark operations and reusable RFC scoring functions.
+# DBTITLE 1,Import RFC scoring dependencies
+"""Resolve the local scoring module and import reusable functions."""
+
+import os
+import sys
+
+from pyspark.sql import functions as F
+
+# Resolve the current Databricks working directory.
+scoring_directory = "/Workspace" + os.path.dirname(
+    dbutils.notebook.entry_point.getDbutils().notebook().getContext().notebookPath().get()
+)
+
+# Make the local scoring module available to Python.
+if scoring_directory not in sys.path:
+    sys.path.insert(0, scoring_directory)
+
+# Import reusable RFC scoring functions.
+from rfc_scoring_functions import (
+    scoring_config,
+    resolve_models,
+    prepare_batch,
+    score_pair,
+    rank_scores,
+    publish_batch,
+)
