@@ -1,0 +1,44 @@
+# DBTITLE 1,3A. Apply provisional RFC classification thresholds
+"""Configure provisional decision thresholds for scoring validation.
+
+Inputs:
+    Historical Validation-derived top 10 percent probability cutoffs.
+
+Outputs:
+    Updated in-memory scoring configuration.
+
+Checks:
+    Thresholds remain configurable pending stakeholder review.
+    Publication remains disabled during integration testing.
+"""
+
+# Apply the provisional business decision thresholds.
+SCORE_CONFIG["threshold_calibrated"] = "0.065993"
+SCORE_CONFIG["threshold_uncalibrated"] = "0.262978"
+
+# Prevent persistent writes during historical scoring validation.
+SCORE_CONFIG["publish_scores"] = "false"
+
+# Confirm the resolved classification settings.
+print("Calibrated threshold:", SCORE_CONFIG["threshold_calibrated"])
+print("Uncalibrated threshold:", SCORE_CONFIG["threshold_uncalibrated"])
+print("Publication enabled:", SCORE_CONFIG["publish_scores"])
+
+1B
+# Select the latest available historical snapshot to simulate
+# a single production scoring execution.
+scoring_snapshot = rfc_test_df.agg(
+    F.max("effective_dttm")
+).first()[0]
+
+# Restrict scoring to one snapshot and attach BupaML batch metadata.
+historical_scoring_df = (
+    rfc_test_df
+    .filter(F.col("effective_dttm") == F.lit(scoring_snapshot))
+    .withColumn("batch_process_id", F.lit(batch_process_id))
+    .withColumn("batch_process_dttm", F.lit(batch_process_dttm))
+)
+
+# Confirm the selected scoring population.
+print("Scoring snapshot:", scoring_snapshot)
+print("Available policies:", historical_scoring_df.count())
