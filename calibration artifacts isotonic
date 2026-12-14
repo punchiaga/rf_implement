@@ -1,0 +1,16 @@
+{
+  "fit_run_id": "7d3fc3b3061744c294f0addd2b15ed57",
+  "comparison_run_id": "a1419780c3c549f8bd289bc5401e9488",
+  "stage1_uri": "models:/bdp4_prod_ml_build.hi_customer_right_fit_cover_data.hi_right_fit_cover_uncalibrated/1",
+  "stage1_run_id": "ee3243e5d1ef42fe8e985945c85bc831",
+  "mapping_uri": "models:/m-85d71d9df78f4c73bc8104851062e6c1",
+  "method": "isotonic",
+  "input_column": "stage1_probability",
+  "test_used_for_selection": false,
+  "validation_rows": 1993534,
+  "outcomes_complete_through": "2026-04-03",
+  "reload_max_error": 0.0,
+  "start_month": "2025-07",
+  "maturity_days": 93,
+  "fingerprint": "8cd422921ec0859c1f1deca789573b270e403e92070d886bdb9f1b778d22325a"
+}
