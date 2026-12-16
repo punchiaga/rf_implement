@@ -1,0 +1,17 @@
+import importlib
+import rfc_fairness_functions as rf
+
+importlib.reload(rf)
+
+from rfc_fairness_functions import (
+    prepare_study,
+    score_test,
+    evaluate_fairness,
+    publish_fairness,
+)
+
+print("Number of comparisons:", len(rf.COMPARISONS))
+
+import rfc_fairness_functions as rf
+
+print("Number of comparisons:", len(rf.COMPARISONS))
